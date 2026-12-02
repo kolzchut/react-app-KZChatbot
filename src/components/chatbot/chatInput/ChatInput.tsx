@@ -16,10 +16,16 @@ interface ChatInputProps {
     showHistoryActions?: boolean;
     errors?: Errors;
     disabled?: boolean;
+    /**
+     * Refuse input but keep the field focusable. Unlike `disabled`, a busy
+     * field can still hold focus, so focus can come back to it when the chat
+     * dialog it opened closes (kz-mediawiki-main#255).
+     */
+    busy?: boolean;
     inputRef?: React.RefObject<HTMLInputElement>;
 }
 
-const ChatInput = ({ handleSubmit, errors, question, handleOnMessageChange, onDeleteHistoryClick, showHistoryActions = true, disabled, inputRef }: ChatInputProps) => {
+const ChatInput = ({ handleSubmit, errors, question, handleOnMessageChange, onDeleteHistoryClick, showHistoryActions = true, disabled, busy = false, inputRef }: ChatInputProps) => {
     const { t } = useTranslation();
     const { hasConversation } = useChatDescription();
     const globalConfigObject = window.KZChatbotConfig;
@@ -47,6 +53,8 @@ const ChatInput = ({ handleSubmit, errors, question, handleOnMessageChange, onDe
                     maxLength={globalConfigObject?.questionCharacterLimit || 150}
                     errors={errors}
                     disabled={disabled}
+                    readOnly={busy}
+                    aria-disabled={busy || undefined}
                     ref={inputRef}
                 />
                 <DisclaimerFooter onDeleteHistoryClick={onDeleteHistoryClick} showHistoryActions={showHistoryActions} />

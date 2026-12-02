@@ -52,7 +52,8 @@
     line-height: 24px;
 }
 
-.chat-input-field:disabled {
+.chat-input-field:disabled,
+.chat-input-field[aria-disabled="true"] {
     cursor: not-allowed;
     opacity: 0.5;
     background-color: #F9FAFB;
@@ -90,7 +91,8 @@
     display: block;
 }
 
-.chat-input-submit-button:disabled {
+.chat-input-submit-button:disabled,
+.chat-input-submit-button[aria-disabled="true"] {
   cursor: not-allowed;
 }
 

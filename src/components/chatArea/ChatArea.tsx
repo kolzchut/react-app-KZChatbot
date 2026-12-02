@@ -29,8 +29,16 @@ const ChatArea: React.FC<ChatAreaProps> = ({isHomePage}) => {
         setLocalQuestion(e.target.value);
     };
 
+    // The box is busy, not disabled, while the chat is open or answering: a
+    // disabled field drops focus, and focus has to come back here when the
+    // dialog it opened closes. Busy refuses typing; this refuses submitting.
+    const isBusy = isChatOpen || isLoading;
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
+        if (isBusy) {
+            return;
+        }
         if (localQuestion.trim()) {
             pushAnalyticsEvent("opened", "embed");
             dispatch(openChat());
@@ -74,7 +82,7 @@ const ChatArea: React.FC<ChatAreaProps> = ({isHomePage}) => {
                             question={localQuestion}
                             handleOnMessageChange={handleOnMessageChange}
                             showHistoryActions={false}
-                            disabled={isChatOpen || isLoading}
+                            busy={isBusy}
                         />
                     </div>
                 </div>

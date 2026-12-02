@@ -30,6 +30,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
               type="submit"
               className="chat-input-submit-button"
               disabled={props.disabled}
+              aria-disabled={props["aria-disabled"]}
               aria-label={submitLabel}
             >
               {submitElement}

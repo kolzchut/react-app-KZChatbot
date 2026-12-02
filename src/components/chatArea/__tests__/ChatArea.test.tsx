@@ -15,11 +15,12 @@ vi.mock('@/lib/analytics', () => ({
 
 // Mock ChatInput component
 vi.mock('../../chatbot/chatInput/ChatInput', () => ({
-  default: ({ handleSubmit, question, handleOnMessageChange, disabled }: { 
+  default: ({ handleSubmit, question, handleOnMessageChange, disabled, busy }: { 
     handleSubmit: (e: React.FormEvent) => void
     question: string
     handleOnMessageChange: (e: React.ChangeEvent<HTMLInputElement>) => void 
     disabled?: boolean
+    busy?: boolean
   }) => (
     <form onSubmit={handleSubmit} data-testid="chat-input-form">
       <input
@@ -27,10 +28,12 @@ vi.mock('../../chatbot/chatInput/ChatInput', () => ({
         value={question}
         onChange={handleOnMessageChange}
         disabled={disabled}
+        readOnly={busy}
+        aria-disabled={busy || undefined}
         data-testid="chat-input"
         placeholder="Type your question..."
       />
-      <button type="submit" disabled={disabled} data-testid="submit-button">
+      <button type="submit" disabled={disabled} aria-disabled={busy || undefined} data-testid="submit-button">
         Submit
       </button>
     </form>
@@ -245,7 +248,7 @@ describe('ChatArea', () => {
     expect(container).toHaveClass('homepage')
   })
 
-  it('should be disabled when chat is open', () => {
+  it('should refuse input, but stay focusable, when chat is open', () => {
     const store = createTestStore()
     // Pre-open the chat
     store.dispatch({ type: 'chat/openChat' })
@@ -261,8 +264,31 @@ describe('ChatArea', () => {
     const input = screen.getByTestId('chat-input')
     const button = screen.getByTestId('submit-button')
     
-    expect(input).toBeDisabled()
-    expect(button).toBeDisabled()
+    // Busy rather than disabled, so focus can come back to the box when the
+    // dialog closes.
+    expect(input).not.toBeDisabled()
+    expect(input).toHaveAttribute('readonly')
+    expect(input).toHaveAttribute('aria-disabled', 'true')
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+  })
+
+  it('should not submit a question while the chat is open', () => {
+    const store = createTestStore()
+    store.dispatch({ type: 'chat/openChat' })
+
+    render(
+      <Provider store={store}>
+        <TranslationProvider>
+        <ChatArea />
+      </TranslationProvider>
+      </Provider>
+    )
+
+    fireEvent.change(screen.getByTestId('chat-input'), { target: { value: 'late question' } })
+    fireEvent.submit(screen.getByTestId('chat-input-form'))
+
+    expect(store.getState().question.question).not.toBe('late question')
+    expect(mockPushAnalyticsEvent).not.toHaveBeenCalled()
   })
 
   it('should have disabled class when chat is open', () => {
