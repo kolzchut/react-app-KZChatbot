@@ -31,7 +31,14 @@ const ChatButton: React.FC = () => {
     const { hasConversation, chatDescription } = useChatDescription();
     const isMobile = useMobile();
 
+    // The launcher is never `disabled`: a disabled button cannot take focus
+    // back when the dialog closes, so focus would fall to <body>. While the
+    // chat is open the modal dialog makes the page inert anyway; aria-disabled
+    // keeps the state announced and this guard keeps a stray click inert.
     const handleToggleChat = () => {
+        if (isChatOpen) {
+            return;
+        }
         if (hasConversation) {
             pushAnalyticsEvent('conversation_resumed');
         }
@@ -44,7 +51,8 @@ const ChatButton: React.FC = () => {
             <button
                 onClick={handleToggleChat}
                 className={`chat-button-mobile ${isChatOpen ? 'chat-button-disabled' : ''}`}
-                disabled={isChatOpen}
+                aria-disabled={isChatOpen}
+                aria-label={chatDescription}
             >
                 <MobileComponent />
             </button>
@@ -56,7 +64,7 @@ const ChatButton: React.FC = () => {
             <button
                 onClick={handleToggleChat}
                 className={`gradient-button ${isChatOpen ? 'chat-button-disabled' : ''}`}
-                disabled={isChatOpen}
+                aria-disabled={isChatOpen}
             >
                 <DesktopComponent chatDescription={chatDescription} />
             </button>

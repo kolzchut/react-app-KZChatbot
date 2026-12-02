@@ -12,25 +12,9 @@
   font-size: 12px;
   font-weight: 400;
   line-height: 16px;
-  color: #6B7280;
-  font-family: "Open Sans", sans-serif;
-}
-
-.chat-input-footer-info {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  width: 100%;
-  margin-top: 8px;
-  padding: 0 4px;
-  gap: 8px;
-}
-
-.chat-input-disclaimer {
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 16px;
-  color: #6B7280;
+  /* #4D6F8F, the widget's footer blue-grey: 4.85:1 on the #F2F6FA panel and
+     home-page background, 5.27:1 on white. #6B7280 was 4.45:1 (kz-mediawiki-main#255). */
+  color: #4D6F8F;
   font-family: "Open Sans", sans-serif;
 }
 

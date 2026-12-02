@@ -74,6 +74,25 @@ describe('ChatButton', () => {
 
     expect(screen.queryByText('Test chat description')).not.toBeInTheDocument()
     expect(screen.getByRole('button')).toBeInTheDocument()
+    vi.mocked(useMobile).mockReturnValue(false)
+  })
+
+  it('should give the icon-only mobile button the desktop button\'s text as its name', async () => {
+    const { useMobile } = await import('@/lib/useMobile')
+    vi.mocked(useMobile).mockReturnValue(true)
+
+    const store = createTestStore()
+
+    render(
+      <Provider store={store}>
+        <TranslationProvider>
+        <ChatButton />
+      </TranslationProvider>
+      </Provider>
+    )
+
+    expect(screen.getByRole('button', { name: 'Test chat description' })).toHaveClass('chat-button-mobile')
+    vi.mocked(useMobile).mockReturnValue(false)
   })
 
   it('should track analytics when button is clicked', () => {
@@ -112,7 +131,7 @@ describe('ChatButton', () => {
     expect(state.chat.isChatOpen).toBe(true)
   })
 
-  it('should be disabled when chat is already open', () => {
+  it('should be marked disabled, but stay focusable, when chat is already open', () => {
     const store = createTestStore()
     // Pre-open the chat
     store.dispatch({ type: 'chat/openChat' })
@@ -126,7 +145,10 @@ describe('ChatButton', () => {
     )
 
     const button = screen.getByRole('button')
-    expect(button).toBeDisabled()
+    // aria-disabled, not disabled: a disabled button cannot take focus back
+    // when the dialog closes.
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    expect(button).not.toBeDisabled()
   })
 
   it('should not track analytics when disabled button is clicked', () => {
@@ -182,8 +204,8 @@ describe('ChatButton', () => {
     expect(mockPushAnalyticsEvent).toHaveBeenCalledTimes(1)
     expect(mockPushAnalyticsEvent).toHaveBeenLastCalledWith('opened', 'button')
     
-    // Button should be disabled after first click
-    expect(button).toBeDisabled()
+    // Button should be marked disabled after first click
+    expect(button).toHaveAttribute('aria-disabled', 'true')
     
     // Second click should not trigger analytics
     fireEvent.click(button)
