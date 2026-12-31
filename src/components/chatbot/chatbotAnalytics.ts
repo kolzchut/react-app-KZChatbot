@@ -1,13 +1,11 @@
-import { ConversationState } from '@/store/slices/conversationTypes';
-
+// No session, thread, conversation or question identifier goes in here: one could
+// link analytics to the stored questions (kolzchut/kz-infrastructure#2379).
 export const createConversationPayload = (
-  state: ConversationState,
+  maxQuestions: number,
   source: string,
   questionIndex: number,
 ) => ({
-  session_id: state.sessionId,
-  conversation_id: state.activeConversationId,
   question_index_in_conversation: questionIndex,
-  max_questions: state.maxQuestionsPerConversation,
+  max_questions: maxQuestions,
   source,
 });

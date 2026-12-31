@@ -77,7 +77,10 @@ const conversationSlice = createSlice({
     setConversationThreadId: (state, action: PayloadAction<{ conversationId: string; threadId: string }>) => {
       const conversation = findConversation(state, action.payload.conversationId);
       // Only the first turn mints a thread; never overwrite an established one.
-      if (conversation && !conversation.threadId) conversation.threadId = action.payload.threadId;
+      if (!conversation || conversation.threadId) return;
+      conversation.threadId = action.payload.threadId;
+      // The question just answered is already counted, and is the thread's first.
+      conversation.questionsBeforeThread = Math.max(conversation.questionCount - 1, 0);
     },
     clearAllHistory: () => initialState,
   },

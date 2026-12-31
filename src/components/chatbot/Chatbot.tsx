@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { closeChat, openChat, selectIsChatOpen, selectIsLoading } from '@/store/slices/chatSlice';
 import { resetQuestion, selectQuestion, selectQuestionSource } from '@/store/slices/questionSlice';
 import { replaceActiveMessages, selectActiveConversation, selectArchivedConversations, selectConversationState } from '@/store/slices/conversationSlice';
+import { getNextQuestionNum } from '@/store/slices/conversationUtils';
 import { ClosePopover, Footer, Messages, Popover, PopoverContent } from '@/components';
 import DeleteHistoryModal from './DeleteHistoryModal';
 import { useConversationSession } from './hooks/useConversationSession';
@@ -66,7 +67,7 @@ const Chatbot = () => {
   };
 
   const { handleStartNewConversation, handleClearAllHistory } = useConversationSession({ config: globalConfigObject, state: conversationState, activeConversation, isLoading, t, dispatch });
-  useConversationSubmit({ config: globalConfigObject, question, source: questionSource, conversationState, activeThreadId: activeConversation?.threadId, activeQuestionCount: activeConversation?.questionCount || 0, quotaReached: isQuotaReached, dispatch, resetQuestion: () => dispatch(resetQuestion()), t });
+  useConversationSubmit({ config: globalConfigObject, question, source: questionSource, conversationState, activeThreadId: activeConversation?.threadId, activeQuestionCount: activeConversation?.questionCount || 0, questionNum: getNextQuestionNum(activeConversation), quotaReached: isQuotaReached, dispatch, resetQuestion: () => dispatch(resetQuestion()), t });
 
   useEffect(() => setGlobalConfigObject(window.KZChatbotConfig || null), []);
   useEffect(() => {
