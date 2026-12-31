@@ -4,6 +4,8 @@ export interface ConversationItem {
   id: string;
   /** RAG-minted thread id for this conversation; carried across all its turns. */
   threadId?: string;
+  /** Failed questions asked before the thread was minted, so not part of it. */
+  questionsBeforeThread?: number;
   archived: boolean;
   quotaReached: boolean;
   questionCount: number;

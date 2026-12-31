@@ -14,16 +14,18 @@ interface UseConversationSubmitProps {
   config: typeof window.KZChatbotConfig | null;
   question: string;
   source: string;
-  conversationState: { sessionId: string; activeConversationId: string; maxQuestionsPerConversation: number };
+  conversationState: { activeConversationId: string; maxQuestionsPerConversation: number };
   activeThreadId?: string;
   activeQuestionCount: number;
+  /** Place of the next question in its thread, from 1; analytics only. */
+  questionNum: number;
   quotaReached: boolean;
   dispatch: (action: unknown) => void;
   resetQuestion: () => void;
   t: (key: StringKey) => string;
 }
 
-export const useConversationSubmit = ({ config, question, source, conversationState, activeThreadId, activeQuestionCount, quotaReached, dispatch, resetQuestion, t }: UseConversationSubmitProps) => {
+export const useConversationSubmit = ({ config, question, source, conversationState, activeThreadId, activeQuestionCount, questionNum, quotaReached, dispatch, resetQuestion, t }: UseConversationSubmitProps) => {
   const inFlightRef = useRef(false);
   const pendingQuestionRef = useRef('');
 
@@ -39,10 +41,8 @@ export const useConversationSubmit = ({ config, question, source, conversationSt
 
     const maxQuestionsPerConversation =
       conversationState.maxQuestionsPerConversation || getConversationSessionConfig(config).maxQuestionsPerConversation;
-    const conversationPayload = (questionIndex: number) => ({
-      ...createConversationPayload(conversationState as never, source, questionIndex),
-      max_questions: maxQuestionsPerConversation,
-    });
+    const conversationPayload = (questionIndex: number) =>
+      createConversationPayload(maxQuestionsPerConversation, source, questionIndex);
 
     if (quotaReached || activeQuestionCount >= maxQuestionsPerConversation) {
       appendQuotaMessage();
@@ -55,7 +55,7 @@ export const useConversationSubmit = ({ config, question, source, conversationSt
     pendingQuestionRef.current = nextQuestion;
     dispatch(setLoading(true));
     dispatch(appendUserMessage({ id: uuidv4(), type: MessageType.User, content: nextQuestion }));
-    pushAnalyticsEvent('question_asked', source, conversationPayload(activeQuestionCount + 1));
+    pushAnalyticsEvent('question_asked', source, { ...conversationPayload(activeQuestionCount + 1), question_num: questionNum });
     resetQuestion();
 
     const conversationId = conversationState.activeConversationId;
@@ -110,7 +110,7 @@ export const useConversationSubmit = ({ config, question, source, conversationSt
       pendingQuestionRef.current = '';
       dispatch(setLoading(false));
     }
-  }, [question, config, quotaReached, activeQuestionCount, conversationState, activeThreadId, source, appendQuotaMessage, dispatch, resetQuestion, t]);
+  }, [question, config, quotaReached, activeQuestionCount, questionNum, conversationState, activeThreadId, source, appendQuotaMessage, dispatch, resetQuestion, t]);
 
   useEffect(() => {
     if (question.trim()) submitQuestion();

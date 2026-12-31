@@ -94,13 +94,13 @@ export const useConversationSession = ({ config, state, activeConversation, isLo
 
   const handleStartNewConversation = (source: string) => {
     dispatch(startNewConversation({ conversationId: createConversationId(), timestamp: Date.now() }));
-    pushAnalyticsEvent('new_conversation_clicked', null, createConversationPayload(state, source, 0));
+    pushAnalyticsEvent('new_conversation_clicked', null, createConversationPayload(state.maxQuestionsPerConversation, source, 0));
   };
 
   const handleClearAllHistory = () => {
     dispatch(clearAllHistory());
     clearConversationState();
-    pushAnalyticsEvent('history_deleted_confirmed', null, createConversationPayload(state, 'popup', 0));
+    pushAnalyticsEvent('history_deleted_confirmed', null, createConversationPayload(state.maxQuestionsPerConversation, 'popup', 0));
   };
 
   return { handleStartNewConversation, handleClearAllHistory };
